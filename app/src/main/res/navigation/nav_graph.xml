@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    NAV_GRAPH.XML
+    Este archivo define el GRAFO DE NAVEGACIÓN de la aplicación.
+    Es el componente CENTRAL del Navigation Component.
+    
+    Conceptos demostrados:
+    1. NavGraph: Contenedor de todos los destinos de navegación
+    2. Destinos (destinations): Las pantallas de la app (fragments)
+    3. Acciones (actions): Define cómo navegar entre destinos
+    4. Safe Args: Paso seguro de parámetros entre destinos
+    5. startDestination: El destino inicial de la app
+-->
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/inicioFragment">
+
+    <!-- 
+        DESTINO 1: InicioFragment (Lista de Tareas)
+        Muestra todas las tareas en una lista
+    -->
+    <fragment
+        android:id="@+id/inicioFragment"
+        android:name="com.uninorte.navigationdemo.InicioFragment"
+        android:label="Mis Tareas"
+        tools:layout="@layout/fragment_inicio">
+        
+        <!-- Acción para navegar a DetalleFragment (ver tarea) -->
+        <action
+            android:id="@+id/action_inicio_to_detalle"
+            app:destination="@id/detalleFragment"
+            app:enterAnim="@android:anim/slide_in_left"
+            app:exitAnim="@android:anim/slide_out_right" />
+        
+        <!-- Acción para navegar a AgregarFragment (nueva tarea) -->
+        <action
+            android:id="@+id/action_inicio_to_agregar"
+            app:destination="@id/agregarFragment"
+            app:enterAnim="@android:anim/fade_in"
+            app:exitAnim="@android:anim/fade_out" />
+    </fragment>
+
+    <!-- 
+        DESTINO 2: DetalleFragment (Ver/Editar Tarea)
+        Muestra los detalles de una tarea específica
+    -->
+    <fragment
+        android:id="@+id/detalleFragment"
+        android:name="com.uninorte.navigationdemo.DetalleFragment"
+        android:label="Detalle de Tarea"
+        tools:layout="@layout/fragment_detalle">
+        
+        <!-- Argumento: ID de la tarea a mostrar -->
+        <argument
+            android:name="tareaId"
+            app:argType="integer"
+            android:defaultValue="-1" />
+        
+        <!-- Acción para volver a Inicio -->
+        <action
+            android:id="@+id/action_detalle_to_inicio"
+            app:destination="@id/inicioFragment"
+            app:popUpTo="@id/inicioFragment"
+            app:popUpToInclusive="false" />
+    </fragment>
+
+    <!-- 
+        DESTINO 3: AgregarFragment (Nueva Tarea)
+        Formulario para crear una nueva tarea
+    -->
+    <fragment
+        android:id="@+id/agregarFragment"
+        android:name="com.uninorte.navigationdemo.AgregarFragment"
+        android:label="Nueva Tarea"
+        tools:layout="@layout/fragment_agregar">
+        
+        <!-- Acción para volver a Inicio después de guardar -->
+        <action
+            android:id="@+id/action_agregar_to_inicio"
+            app:destination="@id/inicioFragment"
+            app:popUpTo="@id/inicioFragment"
+            app:popUpToInclusive="false" />
+    </fragment>
+
+</navigation>

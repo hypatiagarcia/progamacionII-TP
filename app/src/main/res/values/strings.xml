@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mis Tareas</string>
+    
+    <!-- Textos para InicioFragment - Lista de Tareas -->
+    <string name="inicio_titulo">Mis Tareas</string>
+    <string name="inicio_vacio">No hay tareas. ¡Agrega una nueva!</string>
+    <string name="btn_agregar_tarea">+ Nueva Tarea</string>
+    <string name="tarea_completada">✓ Completada</string>
+    <string name="tarea_pendiente">○ Pendiente</string>
+    
+    <!-- Textos para DetalleFragment - Ver Tarea -->
+    <string name="detalle_titulo">Detalle de Tarea</string>
+    <string name="detalle_nombre">Nombre:</string>
+    <string name="detalle_descripcion">Descripción:</string>
+    <string name="detalle_prioridad">Prioridad:</string>
+    <string name="detalle_estado">Estado:</string>
+    <string name="btn_completar">Marcar como Completada</string>
+    <string name="btn_eliminar">Eliminar Tarea</string>
+    <string name="btn_volver">Volver</string>
+    
+    <!-- Textos para AgregarFragment - Nueva Tarea -->
+    <string name="agregar_titulo">Nueva Tarea</string>
+    <string name="agregar_nombre_hint">Nombre de la tarea</string>
+    <string name="agregar_descripcion_hint">Descripción (opcional)</string>
+    <string name="agregar_prioridad">Prioridad:</string>
+    <string name="btn_guardar">Guardar Tarea</string>
+    <string name="btn_cancelar">Cancelar</string>
+    <string name="error_nombre_vacio">El nombre no puede estar vacío</string>
+    
+    <!-- Prioridades -->
+    <string name="prioridad_alta">🔴 Alta</string>
+    <string name="prioridad_media">🟡 Media</string>
+    <string name="prioridad_baja">🟢 Baja</string>
+</resources>
