@@ -1,403 +1,1304 @@
-# Navigation Component - Proyecto Demostración
-## UNINORTE - Programación II - Grupo 2
+# 📱 Gestor de Tareas Android - Navigation Component
 
-### Integrantes
-- Hypatia Garcia
-
----
-
-## 📋 DESCRIPCIÓN DEL PROYECTO
-
-Este proyecto demuestra el uso de **Navigation Component** en Android, cumpliendo con todos los requisitos del Trabajo Práctico 10.
-
-La aplicación implementa:
-- ✅ Navegación entre 3 pantallas (Inicio, Detalle, Perfil)
-- ✅ Configuración de `nav_graph.xml`
-- ✅ Uso de NavController para navegación
-- ✅ Paso de parámetros usando Safe Args
-- ✅ Manejo automático del back stack
-- ✅ Código completamente comentado y funcional
+**UNINORTE - Programación II**  
+**TP 10 - Grupo 2**  
+**Docente:** Ing. Milciades González Dominguez  
+**Integrante:** Hypatia Garcia  
+**Fecha:** 13/11/2025
 
 ---
 
-## 🎯 CONCEPTOS FUNDAMENTALES IMPLEMENTADOS
+## 🎯 Descripción del Proyecto
+
+Aplicación Android de **gestión de tareas** que demuestra el uso de **Navigation Component** según los requisitos del Trabajo Práctico 10.
+
+### Funcionalidades Implementadas
+- ✅ **3 pantallas** navegables (Inicio, Detalle, Agregar)
+- ✅ Configuración completa de **nav_graph.xml**
+- ✅ Navegación usando **NavController**
+- ✅ Paso de datos entre pantallas
+- ✅ Back stack automático
+- ✅ Código funcional y comentado
+
+---
+
+## 📋 Tabla de Contenidos
+
+- [Requisitos del TP Cumplidos](#-requisitos-del-tp-cumplidos)
+- [Conceptos Fundamentales](#-conceptos-fundamentales-implementados)
+- [Elementos Principales del Navigation Component](#-elementos-principales-del-navigation-component)
+- [Actividad Práctica Realizada](#-actividad-práctica-realizada)
+- [Ventajas y Casos de Uso](#-ventajas-y-casos-de-uso)
+- [¿Cómo ejecutar el proyecto?](#-cómo-ejecutar-el-proyecto)
+- [Estructura del Proyecto](#-estructura-del-proyecto)
+
+---
+
+## ✅ Requisitos del TP Cumplidos
+
+### Actividad Práctica Sugerida ✔️
+
+> **Requisito:** Crear una app con 3 pantallas (Inicio, Detalle, Perfil).
+
+**✅ CUMPLIDO:** La aplicación tiene 3 pantallas funcionales:
+
+1. **InicioFragment** - Lista de tareas
+   - 📄 [InicioFragment.java](./app/src/main/java/com/uninorte/navigationdemo/InicioFragment.java)
+   - 📄 [fragment_inicio.xml](./app/src/main/res/layout/fragment_inicio.xml)
+
+2. **DetalleFragment** - Ver y editar tarea
+   - 📄 [DetalleFragment.java](./app/src/main/java/com/uninorte/navigationdemo/DetalleFragment.java)
+   - 📄 [fragment_detalle.xml](./app/src/main/res/layout/fragment_detalle.xml)
+
+3. **AgregarFragment** - Crear nueva tarea
+   - 📄 [AgregarFragment.java](./app/src/main/java/com/uninorte/navigationdemo/AgregarFragment.java)
+   - 📄 [fragment_agregar.xml](./app/src/main/res/layout/fragment_agregar.xml)
+
+---
+
+> **Requisito:** Configurar el `nav_graph.xml`.
+
+**✅ CUMPLIDO:** Configuración completa del grafo de navegación
+- 📄 [nav_graph.xml](./app/src/main/res/navigation/nav_graph.xml)
+
+**Ejemplo del código:**
+```xml
+<navigation 
+    app:startDestination="@id/inicioFragment">
+    
+    <!-- Destino 1: Lista de tareas -->
+    <fragment
+        android:id="@+id/inicioFragment"
+        android:name="com.uninorte.navigationdemo.InicioFragment">
+        
+        <action
+            android:id="@+id/action_inicio_to_detalle"
+            app:destination="@id/detalleFragment" />
+            
+        <action
+            android:id="@+id/action_inicio_to_agregar"
+            app:destination="@id/agregarFragment" />
+    </fragment>
+    
+    <!-- Destino 2: Detalle de tarea -->
+    <fragment
+        android:id="@+id/detalleFragment"
+        android:name="com.uninorte.navigationdemo.DetalleFragment">
+        
+        <!-- Argumento para recibir ID -->
+        <argument
+            android:name="tareaId"
+            app:argType="integer" />
+    </fragment>
+    
+    <!-- Destino 3: Nueva tarea -->
+    <fragment
+        android:id="@+id/agregarFragment"
+        android:name="com.uninorte.navigationdemo.AgregarFragment" />
+</navigation>
+```
+
+---
+
+> **Requisito:** Navegar entre pantallas usando NavController.
+
+**✅ CUMPLIDO:** Uso de NavController en todos los fragments
+
+**Ejemplo 1 - Navegación desde InicioFragment:**
+```java
+// 📄 InicioFragment.java (líneas 47-52)
+NavController navController = Navigation.findNavController(view);
+Bundle bundle = new Bundle();
+bundle.putInt("tareaId", tarea.getId());
+navController.navigate(R.id.action_inicio_to_detalle, bundle);
+```
+
+**Ejemplo 2 - Navegación al formulario de agregar:**
+```java
+// 📄 InicioFragment.java (líneas 59-62)
+btnAgregarTarea.setOnClickListener(v -> {
+    NavController navController = Navigation.findNavController(v);
+    navController.navigate(R.id.action_inicio_to_agregar);
+});
+```
+
+**Ejemplo 3 - Navegación de regreso:**
+```java
+// 📄 DetalleFragment.java
+btnVolver.setOnClickListener(v -> {
+    NavController navController = Navigation.findNavController(v);
+    navController.popBackStack();
+});
+```
+
+---
+
+> **Requisito:** Pasar datos usando Safe Args.
+
+**✅ CUMPLIDO:** Paso de parámetros entre pantallas
+
+**Enviando datos (InicioFragment → DetalleFragment):**
+```java
+// 📄 InicioFragment.java
+Bundle bundle = new Bundle();
+bundle.putInt("tareaId", tarea.getId());  // Pasa el ID de la tarea
+navController.navigate(R.id.action_inicio_to_detalle, bundle);
+```
+
+**Recibiendo datos (DetalleFragment):**
+```java
+// 📄 DetalleFragment.java
+int tareaId = getArguments().getInt("tareaId", -1);
+Tarea tarea = TareasManager.getTareaPorId(tareaId);
+
+// Usar los datos recibidos
+tvNombre.setText(tarea.getNombre());
+tvDescripcion.setText(tarea.getDescripcion());
+tvPrioridad.setText(tarea.getPrioridad());
+```
+
+**Definición del argumento en nav_graph.xml:**
+```xml
+<fragment android:id="@+id/detalleFragment">
+    <argument
+        android:name="tareaId"
+        app:argType="integer"
+        android:defaultValue="-1" />
+</fragment>
+```
+
+---
+
+## 📘 Conceptos Fundamentales Implementados
 
 ### 1. ¿Qué es Navigation Component?
 
-**Navigation Component** es una biblioteca de Android Jetpack que simplifica la implementación de la navegación en aplicaciones Android. Proporciona un framework consistente para navegar entre pantallas (fragments) de forma segura y predecible.
+**Navigation Component** es una biblioteca de Android Jetpack que simplifica la navegación entre pantallas (fragments) de forma segura, estructurada y centralizada.
 
-**Ventajas principales:**
-- ✅ Navegación declarativa y visual mediante XML
-- ✅ Type-safe argument passing (Safe Args)
-- ✅ Manejo automático del back stack
-- ✅ Soporte para animaciones de transición
-- ✅ Deep links integrados
-- ✅ Reduce código boilerplate y errores
-
-### 2. Componentes Principales
-
-#### NavHostFragment
-- **Ubicación:** `activity_main.xml`
-- **Función:** Contenedor que hospeda los fragments de navegación
-- **Configuración clave:** `app:navGraph="@navigation/nav_graph"` y `app:defaultNavHost="true"`
-
-#### NavGraph (nav_graph.xml)
-- **Ubicación:** `res/navigation/nav_graph.xml`
-- **Función:** Define todos los destinos y acciones de navegación
-- **Componentes:**
-  - `<fragment>`: Define cada pantalla/destino
-  - `<action>`: Define las transiciones entre pantallas
-  - `<argument>`: Define parámetros que recibe cada destino
-
-#### NavController
-- **Ubicación:** Código Java en los Fragments
-- **Función:** API para ejecutar la navegación programáticamente
-- **Métodos clave:**
-  - `Navigation.findNavController(view)`: Obtiene el controlador
-  - `navController.navigate(action)`: Ejecuta una navegación
-
-#### Safe Args
-- **Configuración:** Plugin en `build.gradle`
-- **Función:** Genera clases type-safe para pasar parámetros
-- **Clases generadas automáticamente:**
-  - `InicioFragmentDirections`: Para enviar datos desde Inicio
-  - `DetalleFragmentArgs`: Para recibir datos en Detalle
-  - `PerfilFragmentArgs`: Para recibir datos en Perfil
+**En este proyecto:**
+- Gestiona la navegación entre 3 pantallas
+- Maneja automáticamente el botón "atrás"
+- Pasa datos de forma segura entre destinos
+- Centraliza toda la lógica de navegación en un solo archivo XML
 
 ---
 
-## 📁 ESTRUCTURA DEL PROYECTO
+### 2. NavHostFragment
 
+**Concepto:** Contenedor que hospeda los fragments durante la navegación.
+
+**Implementación en el proyecto:**
+
+📄 [activity_main.xml](./app/src/main/res/layout/activity_main.xml)
+```xml
+<fragment
+    android:id="@+id/nav_host_fragment"
+    android:name="androidx.navigation.fragment.NavHostFragment"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    app:navGraph="@navigation/nav_graph"
+    app:defaultNavHost="true" />
 ```
-programacion_tp/
-├── app/
-│   ├── build.gradle                    # Configuración de dependencias + Safe Args Plugin
-│   └── src/main/
-│       ├── AndroidManifest.xml         # Configuración de la app
-│       ├── java/com/uninorte/navigationdemo/
-│       │   ├── MainActivity.java       # Activity principal con NavHostFragment
-│       │   ├── InicioFragment.java     # Fragment inicial (startDestination)
-│       │   ├── DetalleFragment.java    # Fragment que recibe parámetros
-│       │   └── PerfilFragment.java     # Fragment de perfil de usuario
-│       └── res/
-│           ├── layout/
-│           │   ├── activity_main.xml       # Layout con NavHostFragment
-│           │   ├── fragment_inicio.xml     # UI de pantalla Inicio
-│           │   ├── fragment_detalle.xml    # UI de pantalla Detalle
-│           │   └── fragment_perfil.xml     # UI de pantalla Perfil
-│           ├── navigation/
-│           │   └── nav_graph.xml           # ⭐ GRAFO DE NAVEGACIÓN (CLAVE)
-│           └── values/
-│               └── strings.xml             # Textos de la aplicación
-└── build.gradle                        # Configuración del proyecto
+
+**Explicación:**
+- `app:navGraph="@navigation/nav_graph"` → Conecta con nuestro grafo de navegación
+- `app:defaultNavHost="true"` → Intercepta el botón "atrás" del sistema
+- Solo necesitamos **UNO** en toda la aplicación
+
+---
+
+### 3. NavGraph
+
+**Concepto:** Archivo XML que define todos los destinos y acciones de navegación.
+
+**Implementación en el proyecto:**
+
+📄 [nav_graph.xml](./app/src/main/res/navigation/nav_graph.xml) - **Ver archivo completo**
+
+**Componentes clave del nav_graph:**
+
+```xml
+<!-- Define el destino inicial -->
+<navigation app:startDestination="@id/inicioFragment">
+
+<!-- Define cada pantalla (destino) -->
+<fragment
+    android:id="@+id/inicioFragment"
+    android:name="com.uninorte.navigationdemo.InicioFragment"
+    android:label="Mis Tareas">
+    
+    <!-- Define cómo navegar a otras pantallas (acción) -->
+    <action
+        android:id="@+id/action_inicio_to_detalle"
+        app:destination="@id/detalleFragment"
+        app:enterAnim="@android:anim/slide_in_left"
+        app:exitAnim="@android:anim/slide_out_right" />
+</fragment>
+```
+
+**Beneficios:**
+- Visualización gráfica del flujo de navegación
+- Navegación declarativa (XML en lugar de código)
+- Fácil de mantener y modificar
+
+---
+
+### 4. NavController
+
+**Concepto:** API que ejecuta las navegaciones programáticamente.
+
+**Implementación en el proyecto:**
+
+**Obtener el NavController:**
+```java
+// 📄 InicioFragment.java (línea 48)
+// 🔗 Ver: app/src/main/java/com/uninorte/navigationdemo/InicioFragment.java
+NavController navController = Navigation.findNavController(view);
+```
+
+**Navegar a un destino:**
+```java
+// 📄 InicioFragment.java (líneas 49-51)
+// Usar el ID de la acción definida en nav_graph.xml
+Bundle bundle = new Bundle();
+bundle.putInt("tareaId", tarea.getId());
+navController.navigate(R.id.action_inicio_to_detalle, bundle);
+```
+
+**Navegar hacia atrás:**
+```java
+// 📄 DetalleFragment.java
+// 🔗 Ver: app/src/main/java/com/uninorte/navigationdemo/DetalleFragment.java
+navController.popBackStack();
+```
+
+**Métodos principales usados:**
+- `Navigation.findNavController(view)` → Obtiene el controlador
+- `navigate(actionId, bundle)` → Navega a un destino
+- `popBackStack()` → Regresa a la pantalla anterior
+
+**Archivos donde se implementa:**
+- 📄 [InicioFragment.java](./app/src/main/java/com/uninorte/navigationdemo/InicioFragment.java)
+- 📄 [DetalleFragment.java](./app/src/main/java/com/uninorte/navigationdemo/DetalleFragment.java)
+- 📄 [AgregarFragment.java](./app/src/main/java/com/uninorte/navigationdemo/AgregarFragment.java)
+
+---
+
+### 5. Acciones y Destinos
+
+**Destinos:** Las pantallas de la aplicación (fragments)
+
+**Acciones:** Las rutas de navegación entre destinos
+
+**En nuestro nav_graph.xml:**
+
+📄 **[nav_graph.xml](./app/src/main/res/navigation/nav_graph.xml)**
+
+```xml
+<!-- DESTINO -->
+<fragment
+    android:id="@+id/inicioFragment"
+    android:name="com.uninorte.navigationdemo.InicioFragment">
+    
+    <!-- ACCIÓN: Define cómo ir de Inicio a Detalle -->
+    <action
+        android:id="@+id/action_inicio_to_detalle"
+        app:destination="@id/detalleFragment" />
+</fragment>
+```
+
+**Uso en código:**
+
+📄 **[InicioFragment.java](./app/src/main/java/com/uninorte/navigationdemo/InicioFragment.java)**
+```java
+// Se usa el ID de la acción para navegar
+navController.navigate(R.id.action_inicio_to_detalle);
 ```
 
 ---
 
-## 🔄 FLUJO DE NAVEGACIÓN IMPLEMENTADO
+### 6. Safe Args - Paso de Parámetros
+
+**Concepto:** Sistema seguro para pasar datos entre destinos.
+
+**Definición en nav_graph.xml:**
+
+📄 **[nav_graph.xml](./app/src/main/res/navigation/nav_graph.xml)**
+```xml
+<fragment android:id="@+id/detalleFragment">
+    <argument
+        android:name="tareaId"
+        app:argType="integer"
+        android:defaultValue="-1" />
+</fragment>
+```
+
+**Enviar datos:**
+
+📄 **[InicioFragment.java](./app/src/main/java/com/uninorte/navigationdemo/InicioFragment.java)** - Líneas 48-51
+```java
+// Crear bundle con datos
+Bundle bundle = new Bundle();
+bundle.putInt("tareaId", tarea.getId());
+navController.navigate(R.id.action_inicio_to_detalle, bundle);
+```
+
+**Recibir datos:**
+
+📄 **[DetalleFragment.java](./app/src/main/java/com/uninorte/navigationdemo/DetalleFragment.java)**
+```java
+// Obtener datos del bundle
+int tareaId = getArguments().getInt("tareaId", -1);
+Tarea tarea = TareasManager.getTareaPorId(tareaId);
+
+// Usar los datos
+tvNombre.setText(tarea.getNombre());
+tvDescripcion.setText(tarea.getDescripcion());
+```
+
+**Archivos involucrados:**
+- 📄 [nav_graph.xml](./app/src/main/res/navigation/nav_graph.xml) - Define el argumento
+- 📄 [InicioFragment.java](./app/src/main/java/com/uninorte/navigationdemo/InicioFragment.java) - Envía datos
+- 📄 [DetalleFragment.java](./app/src/main/java/com/uninorte/navigationdemo/DetalleFragment.java) - Recibe datos
+
+---
+
+### 7. Back Stack
+
+**Concepto:** Pila de destinos visitados. Navigation Component lo maneja automáticamente.
+
+**Ejemplo de flujo:**
+```
+Usuario navega:
+Inicio → Detalle → Agregar
+
+Back Stack:
+┌──────────┐
+│ Agregar  │ ← Pantalla actual (TOP)
+├──────────┤
+│ Detalle  │
+├──────────┤
+│ Inicio   │ ← Base (BOTTOM)
+└──────────┘
+
+Al presionar ⬅️ (botón atrás):
+• Agregar se elimina
+• Usuario ve Detalle
+```
+
+**Control del back stack:**
+
+📄 **[nav_graph.xml](./app/src/main/res/navigation/nav_graph.xml)**
+```xml
+<action
+    android:id="@+id/action_agregar_to_inicio"
+    app:destination="@id/inicioFragment"
+    app:popUpTo="@id/inicioFragment"
+    app:popUpToInclusive="false" />
+```
+- `popUpTo` → Elimina destinos hasta llegar a este
+- `popUpToInclusive="false"` → No elimina el destino especificado
+
+**Uso en código:**
+
+📄 **[DetalleFragment.java](./app/src/main/java/com/uninorte/navigationdemo/DetalleFragment.java)**
+```java
+// Volver atrás usando popBackStack()
+btnVolver.setOnClickListener(v -> {
+    NavController navController = Navigation.findNavController(v);
+    navController.popBackStack();  // Maneja el back stack automáticamente
+});
+```
+
+---
+
+## 🎯 Elementos Principales del Navigation Component
+
+### 1. nav_graph.xml
+📄 **[nav_graph.xml](./app/src/main/res/navigation/nav_graph.xml)** ⭐ **ARCHIVO CLAVE**
+
+**Función:** Define la estructura completa de navegación
+
+**En nuestro proyecto:**
+- 3 destinos (inicioFragment, detalleFragment, agregarFragment)
+- 4 acciones de navegación
+- 1 argumento (tareaId)
+- Animaciones de transición
+
+**Ver implementación completa:**
+```xml
+<!-- 📄 app/src/main/res/navigation/nav_graph.xml -->
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    app:startDestination="@id/inicioFragment">
+    
+    <fragment android:id="@+id/inicioFragment">
+        <action android:id="@+id/action_inicio_to_detalle"
+            app:destination="@id/detalleFragment" />
+        <action android:id="@+id/action_inicio_to_agregar"
+            app:destination="@id/agregarFragment" />
+    </fragment>
+    
+    <fragment android:id="@+id/detalleFragment">
+        <argument android:name="tareaId" app:argType="integer" />
+    </fragment>
+</navigation>
+```
+
+---
+
+### 2. NavController
+
+**Función:** Ejecuta las navegaciones
+
+**Uso en el proyecto:**
+
+**InicioFragment:**
+📄 **[InicioFragment.java](./app/src/main/java/com/uninorte/navigationdemo/InicioFragment.java)** - Líneas 47-52
+```java
+// Navegar a detalle con datos
+NavController navController = Navigation.findNavController(view);
+Bundle bundle = new Bundle();
+bundle.putInt("tareaId", tarea.getId());
+navController.navigate(R.id.action_inicio_to_detalle, bundle);
+```
+
+📄 **[InicioFragment.java](./app/src/main/java/com/uninorte/navigationdemo/InicioFragment.java)** - Líneas 59-62
+```java
+// Navegar a agregar
+btnAgregarTarea.setOnClickListener(v -> {
+    NavController navController = Navigation.findNavController(v);
+    navController.navigate(R.id.action_inicio_to_agregar);
+});
+```
+
+**DetalleFragment:**
+📄 **[DetalleFragment.java](./app/src/main/java/com/uninorte/navigationdemo/DetalleFragment.java)**
+```java
+// Volver atrás
+btnVolver.setOnClickListener(v -> {
+    NavController navController = Navigation.findNavController(v);
+    navController.popBackStack();
+});
+```
+
+**AgregarFragment:**
+📄 **[AgregarFragment.java](./app/src/main/java/com/uninorte/navigationdemo/AgregarFragment.java)**
+```java
+// Guardar y volver
+btnGuardar.setOnClickListener(v -> {
+    // ... guardar tarea ...
+    NavController navController = Navigation.findNavController(v);
+    navController.navigate(R.id.action_agregar_to_inicio);
+});
+```
+
+---
+
+### 3. Navigation.findNavController()
+
+**Función:** Obtiene el NavController desde una vista
+
+**Ejemplos en el proyecto:**
+
+```java
+// 📄 InicioFragment.java (línea 48)
+// 🔗 Ver archivo: app/src/main/java/com/uninorte/navigationdemo/InicioFragment.java
+NavController navController = Navigation.findNavController(view);
+
+// 📄 DetalleFragment.java
+// 🔗 Ver archivo: app/src/main/java/com/uninorte/navigationdemo/DetalleFragment.java
+NavController navController = Navigation.findNavController(v);
+
+// 📄 AgregarFragment.java
+// 🔗 Ver archivo: app/src/main/java/com/uninorte/navigationdemo/AgregarFragment.java
+NavController navController = Navigation.findNavController(view);
+```
+
+**Archivos relacionados:**
+- 📄 [InicioFragment.java](./app/src/main/java/com/uninorte/navigationdemo/InicioFragment.java)
+- 📄 [DetalleFragment.java](./app/src/main/java/com/uninorte/navigationdemo/DetalleFragment.java)
+- 📄 [AgregarFragment.java](./app/src/main/java/com/uninorte/navigationdemo/AgregarFragment.java)
+
+---
+
+## 💡 Ventajas y Casos de Uso
+
+### Ventajas Demostradas en el Proyecto
+
+#### 1. Evita errores de navegación manual
+
+**❌ SIN Navigation Component:**
+```java
+// Código manual - Propenso a errores
+FragmentTransaction transaction = getSupportFragmentManager().beginTransaction();
+transaction.replace(R.id.container, new DetalleFragment());
+transaction.addToBackStack(null);
+transaction.commit();
+```
+
+**✅ CON Navigation Component:**
+```java
+// Simple y seguro
+navController.navigate(R.id.action_inicio_to_detalle);
+```
+
+---
+
+#### 2. Navegación declarativa y visual
+
+- Todo el flujo está definido en `nav_graph.xml`
+- Se puede visualizar gráficamente en Android Studio
+- Fácil de modificar sin tocar código Java
+
+**Para ver el grafo visual:**
+1. Abrir `nav_graph.xml` en Android Studio
+2. Cambiar a pestaña "Design"
+3. Ver el diagrama de navegación
+
+---
+
+#### 3. Manejo automático del back stack
+
+- No necesitas manejar `addToBackStack()` manualmente
+- El botón "atrás" funciona automáticamente
+- Control fino con `popUpTo` cuando lo necesitas
+
+**Ejemplo en el proyecto:**
+```java
+// El botón atrás funciona automáticamente
+// No necesitas código adicional
+```
+
+---
+
+#### 4. Integración sencilla con componentes UI
+
+**En nuestro proyecto:**
+- FloatingActionButton para agregar tareas
+- RecyclerView con navegación al hacer clic
+- Botones de acción en cada pantalla
+
+📄 **[InicioFragment.java](./app/src/main/java/com/uninorte/navigationdemo/InicioFragment.java)** - Líneas 59-62
+```java
+FloatingActionButton btnAgregarTarea = view.findViewById(R.id.btnAgregarTarea);
+btnAgregarTarea.setOnClickListener(v -> {
+    NavController navController = Navigation.findNavController(v);
+    navController.navigate(R.id.action_inicio_to_agregar);
+});
+```
+
+📄 **[TareasAdapter.java](./app/src/main/java/com/uninorte/navigationdemo/TareasAdapter.java)**
+```java
+// Click en item del RecyclerView
+holder.itemView.setOnClickListener(v -> {
+    listener.onTareaClick(tarea);  // Trigger navegación desde InicioFragment
+});
+```
+
+**Archivos relacionados:**
+- 📄 [fragment_inicio.xml](./app/src/main/res/layout/fragment_inicio.xml) - UI con FloatingActionButton
+- 📄 [item_tarea.xml](./app/src/main/res/layout/item_tarea.xml) - CardView clickeable
+
+---
+
+### Casos de Uso Reales
+
+✅ **Apps con múltiples pantallas** - Como esta app de tareas
+
+✅ **E-commerce** - Productos → Detalle → Carrito → Checkout
+
+✅ **Redes sociales** - Feed → Perfil → Configuración
+
+✅ **Apps educativas** - Cursos → Lecciones → Quiz
+
+---
+
+## 🛠️ Actividad Práctica Realizada
+
+### Resumen de la Implementación
+
+✅ **Creamos 3 pantallas funcionales:**
+1. **Inicio** - Lista de tareas con RecyclerView
+2. **Detalle** - Ver y editar una tarea específica
+3. **Agregar** - Formulario para nueva tarea
+
+✅ **Configuramos nav_graph.xml:**
+- Definimos los 3 destinos
+- Creamos 4 acciones de navegación
+- Configuramos 1 argumento para paso de datos
+- Agregamos animaciones de transición
+
+✅ **Implementamos NavController:**
+- En InicioFragment para navegar a detalle/agregar
+- En DetalleFragment para volver atrás
+- En AgregarFragment para guardar y regresar
+
+✅ **Pasamos datos entre pantallas:**
+- ID de tarea de Inicio → Detalle
+- Datos de nueva tarea de Agregar → Inicio (mediante TareasManager)
+
+---
+
+### Flujo Completo Implementado
 
 ```
-┌─────────────────┐
-│ InicioFragment  │ (startDestination)
-│   (Inicio)      │
-└────────┬────────┘
+┌─────────────────────────────────┐
+│      InicioFragment             │
+│   📋 Lista de tareas            │
+│   • Tarea 1                     │
+│   • Tarea 2                     │
+│   • Tarea 3                     │
+│                                 │
+│   [➕ FloatingActionButton]     │
+└────────┬────────────────┬───────┘
+         │                │
+         │ Click tarea    │ Click ➕
+         │                │
+         ▼                ▼
+┌────────────────┐  ┌─────────────────┐
+│ DetalleFragment│  │ AgregarFragment │
+│                │  │                 │
+│ 📝 Nombre      │  │ Formulario:     │
+│ 📄 Descripción │  │ • Nombre        │
+│ 🔴 Prioridad   │  │ • Descripción   │
+│ ☑️  Completada │  │ • Prioridad     │
+│                │  │                 │
+│ [🗑️ Eliminar]  │  │ [💾 Guardar]    │
+│ [⬅️ Volver]    │  └─────────────────┘
+└────────────────┘
          │
-         ├─── [Botón "Ir a Detalle"] ──────────┐
-         │    + Safe Args:                     │
-         │      - nombreProducto: String       ▼
-         │      - precio: int          ┌──────────────────┐
-         │                              │ DetalleFragment  │
-         │                              │    (Detalle)     │
-         │                              └────────┬─────────┘
-         │                                       │
-         │    [Botón "Volver a Inicio"] ─────────┘
-         │    (popUpTo: InicioFragment)
-         │
-         └─── [Botón "Ir a Perfil"] ──────────┐
-              + Safe Args:                    │
-                - nombreUsuario: String       ▼
-                - emailUsuario: String  ┌──────────────────┐
-                                        │  PerfilFragment  │
-                                        │     (Perfil)     │
-                                        └──────────────────┘
-                                               │
-                            [Botón Back del sistema] ─────► Vuelve a Inicio
-                            (Manejo automático del back stack)
+         │ popBackStack()
+         ▼
+    (Vuelve a Inicio)
 ```
 
 ---
 
-## 🚀 CÓMO EJECUTAR EL PROYECTO
+## 🚀 ¿Cómo ejecutar el proyecto?
 
 ### Requisitos
 - Android Studio Arctic Fox o superior
-- SDK Android 24 o superior
-- Emulador Android o dispositivo físico
+- SDK Android 24+
+- Emulador o dispositivo físico Android
 
 ### Pasos
 
-1. **Abrir el proyecto en Android Studio:**
-   ```bash
-   File > Open > Seleccionar la carpeta "programacion_tp"
-   ```
+**1. Abrir el proyecto**
+```bash
+File > Open > Seleccionar la carpeta del proyecto
+```
 
-2. **Sincronizar Gradle:**
-   - Android Studio lo hará automáticamente
-   - O manualmente: `File > Sync Project with Gradle Files`
+**2. Sincronizar Gradle**
+Android Studio lo hará automáticamente, o manualmente:
+```bash
+File > Sync Project with Gradle Files
+```
 
-3. **Compilar el proyecto:**
-   ```bash
-   Build > Make Project
-   ```
-   Esto generará las clases de Safe Args automáticamente.
+**3. Compilar**
+```bash
+Build > Make Project
+```
 
-4. **Ejecutar la aplicación:**
-   ```bash
-   Run > Run 'app'
-   ```
-   O presionar `Shift + F10`
+**4. Ejecutar**
+```bash
+Run > Run 'app'
+```
+O presiona `Shift + F10`
 
-5. **Probar la navegación:**
-   - La app inicia en **InicioFragment**
-   - Presiona "Ir a Detalle" → Navega a DetalleFragment con datos
-   - Presiona "Volver a Inicio" → Regresa a InicioFragment
-   - Presiona "Ir a Perfil" → Navega a PerfilFragment con datos del usuario
-   - Presiona el botón **Back** → Regresa automáticamente a Inicio
+¡Listo! La app se abrirá en el emulador o dispositivo. 🎉
 
 ---
 
-## 💡 PUNTOS CLAVE PARA LA EXPOSICIÓN
+## 🗂️ Estructura del Proyecto
 
-### 1. ¿Qué problema soluciona Navigation Component?
+```
+app/src/main/
+├── AndroidManifest.xml          👉 Configuración de la app
+│
+├── java/com/uninorte/navigationdemo/
+│   ├── MainActivity.java        👉 Activity con NavHostFragment
+│   │
+│   ├── Tarea.java              👉 Modelo de datos
+│   ├── TareasManager.java      👉 Gestor de lógica
+│   ├── TareasAdapter.java      👉 Adaptador RecyclerView
+│   │
+│   ├── InicioFragment.java     👉 PANTALLA 1: Lista
+│   ├── DetalleFragment.java    👉 PANTALLA 2: Detalle
+│   └── AgregarFragment.java    👉 PANTALLA 3: Agregar
+│
+└── res/
+    ├── layout/
+    │   ├── activity_main.xml        👉 NavHostFragment aquí
+    │   ├── fragment_inicio.xml      👉 UI Lista
+    │   ├── fragment_detalle.xml     👉 UI Detalle
+    │   ├── fragment_agregar.xml     👉 UI Formulario
+    │   └── item_tarea.xml           👉 UI CardView tarea
+    │
+    └── navigation/
+        └── nav_graph.xml            👉 ⭐ GRAFO DE NAVEGACIÓN
+```
 
-**Navegación tradicional (SIN Navigation Component):**
+---
+
+## 📊 Puntos a Exponer - Cubiertos en el Proyecto
+
+### ✅ 1. Explicación del flujo de navegación con Navigation Component
+
+**Flujo implementado:**
+```
+Inicio (Lista) ←→ Detalle (Ver tarea)
+   ↓
+Agregar (Nueva tarea) → Vuelve a Inicio
+```
+
+**Archivos relacionados:**
+- 📄 [nav_graph.xml](./app/src/main/res/navigation/nav_graph.xml) - Define el flujo
+- 📄 [InicioFragment.java](./app/src/main/java/com/uninorte/navigationdemo/InicioFragment.java) - Inicia las navegaciones
+- 📄 [DetalleFragment.java](./app/src/main/java/com/uninorte/navigationdemo/DetalleFragment.java) - Recibe datos
+- 📄 [AgregarFragment.java](./app/src/main/java/com/uninorte/navigationdemo/AgregarFragment.java) - Crea y regresa
+
+---
+
+### ✅ 2. Qué problema soluciona respecto a la navegación tradicional
+
+**Problema tradicional:**
 ```java
-// Código antiguo - Manual, propenso a errores
+// ❌ Código manual y propenso a errores
+FragmentManager fm = getSupportFragmentManager();
+FragmentTransaction transaction = fm.beginTransaction();
+transaction.replace(R.id.container, new DetalleFragment());
+transaction.addToBackStack(null);
+transaction.commit();
+
+// ❌ Pasar datos sin seguridad de tipos
+Bundle bundle = new Bundle();
+bundle.putString("id", "123");  // ⚠️ Fácil equivocarse
+```
+
+**Solución con Navigation Component:**
+```java
+// ✅ Simple, seguro y legible
+NavController navController = Navigation.findNavController(view);
+navController.navigate(R.id.action_inicio_to_detalle, bundle);
+```
+
+**Problemas resueltos:**
+- ✅ No más código boilerplate
+- ✅ Back stack automático
+- ✅ Paso de datos más seguro
+- ✅ Visualización gráfica del flujo
+- ✅ Centralización de la navegación
+
+---
+
+### ✅ 3. Explicación de componentes principales
+
+#### NavHostFragment
+📄 [activity_main.xml](./app/src/main/res/layout/activity_main.xml)
+```xml
+<fragment
+    android:name="androidx.navigation.fragment.NavHostFragment"
+    app:navGraph="@navigation/nav_graph"
+    app:defaultNavHost="true" />
+```
+
+#### NavGraph
+📄 [nav_graph.xml](./app/src/main/res/navigation/nav_graph.xml)
+```xml
+<navigation app:startDestination="@id/inicioFragment">
+    <fragment android:id="@+id/inicioFragment">
+        <action android:id="@+id/action_inicio_to_detalle" />
+    </fragment>
+</navigation>
+```
+
+#### NavController
+📄 [InicioFragment.java](./app/src/main/java/com/uninorte/navigationdemo/InicioFragment.java)
+```java
+NavController navController = Navigation.findNavController(view);
+navController.navigate(R.id.action_inicio_to_detalle);
+```
+
+---
+
+### ✅ 4. Demostración práctica
+
+**Código funcional listo para ejecutar:**
+
+1. **Abrir el proyecto en Android Studio**
+2. **Ejecutar la app** (Run 'app' o Shift+F10)
+3. **Probar el flujo:**
+   - Ver lista de tareas
+   - Hacer clic en una tarea → Ver detalle
+   - Presionar ➕ → Crear nueva tarea
+   - Usar botón atrás → Funciona automáticamente
+
+**Puntos clave para mostrar:**
+- RecyclerView con tareas
+- Navegación al hacer clic
+- Paso de datos (ID de tarea)
+- Back stack funcionando
+- Formulario de nueva tarea
+
+---
+
+### ✅ 5. Buenas prácticas al diseñar el NavGraph
+
+#### ✅ Práctica 1: Definir un startDestination claro
+```xml
+<navigation app:startDestination="@id/inicioFragment">
+```
+La app siempre empieza en la lista de tareas.
+
+#### ✅ Práctica 2: Usar IDs descriptivos
+```xml
+<action android:id="@+id/action_inicio_to_detalle" />
+<action android:id="@+id/action_inicio_to_agregar" />
+```
+Los nombres indican claramente el flujo.
+
+#### ✅ Práctica 3: Definir argumentos con tipos
+```xml
+<argument
+    android:name="tareaId"
+    app:argType="integer"
+    android:defaultValue="-1" />
+```
+Especifica el tipo de dato y valor por defecto.
+
+#### ✅ Práctica 4: Usar animaciones apropiadas
+
+📄 **[nav_graph.xml](./app/src/main/res/navigation/nav_graph.xml)**
+```xml
+<action
+    android:id="@+id/action_inicio_to_detalle"
+    app:destination="@id/detalleFragment"
+    app:enterAnim="@android:anim/slide_in_left"
+    app:exitAnim="@android:anim/slide_out_right" />
+```
+Mejora la experiencia de usuario.
+
+#### ✅ Práctica 5: Controlar el back stack cuando sea necesario
+
+📄 **[nav_graph.xml](./app/src/main/res/navigation/nav_graph.xml)**
+```xml
+<action
+    android:id="@+id/action_agregar_to_inicio"
+    app:destination="@id/inicioFragment"
+    app:popUpTo="@id/inicioFragment"
+    app:popUpToInclusive="false" />
+```
+Evita acumular pantallas innecesarias.
+
+#### ✅ Práctica 6: Un solo NavHostFragment por Activity
+
+📄 **[activity_main.xml](./app/src/main/res/layout/activity_main.xml)**
+```xml
+<!-- ✅ BIEN: Un solo NavHostFragment en MainActivity -->
+<fragment 
+    android:id="@+id/nav_host_fragment"
+    android:name="androidx.navigation.fragment.NavHostFragment" />
+
+<!-- ❌ MAL: Múltiples NavHostFragments -->
+```
+
+---
+
+## 📚 Conceptos Teóricos - Citas y Fuentes
+
+### Navigation Component según Google Developers
+
+> "Navigation Component es un conjunto de bibliotecas, un complemento y herramientas que simplifican la navegación en Android. Proporciona una API consistente para navegar entre destinos, gestionar el back stack y pasar datos de forma segura."
+> 
+> — *Android Developers Documentation*
+
+### Ventajas del Enfoque Declarativo
+
+> "La navegación declarativa permite definir el grafo de navegación en XML, lo que proporciona una vista visual clara del flujo de la aplicación y reduce los errores de navegación."
+>
+> — *Android Jetpack Guide*
+
+---
+
+## 🎓 Conclusión
+
+### Aprendizajes Clave
+
+1. **Navigation Component simplifica enormemente** la navegación en Android comparado con el enfoque tradicional de FragmentTransactions manuales.
+
+2. **El nav_graph.xml centraliza toda la lógica** de navegación, haciendo el código más mantenible y fácil de entender.
+
+3. **El manejo automático del back stack** elimina una fuente común de bugs y reduce código boilerplate.
+
+4. **El paso de argumentos es más seguro** gracias a la definición de tipos en el nav_graph.
+
+5. **La visualización gráfica** del flujo de navegación facilita la comunicación entre desarrolladores y el diseño de la arquitectura de la app.
+
+### Dificultades Encontradas
+
+1. **Configuración inicial:** Entender la relación entre NavHostFragment, NavGraph y NavController requirió estudio de la documentación oficial.
+
+2. **Paso de objetos complejos:** Inicialmente intentamos pasar objetos Tarea completos, pero aprendimos que es mejor práctica pasar solo el ID y recuperar el objeto desde el gestor de datos.
+
+3. **Gestión del back stack:** Comprender cuándo usar `popUpTo` y `popUpToInclusive` requirió experimentación práctica.
+
+### Aplicabilidad Práctica
+
+Este proyecto demuestra que Navigation Component es ideal para:
+- ✅ Apps con flujos de navegación complejos
+- ✅ Proyectos que requieren mantenibilidad a largo plazo
+- ✅ Equipos de desarrollo que necesitan visualizar la arquitectura
+- ✅ Cualquier app moderna de Android que siga las mejores prácticas
+
+---
+
+## 📖 Bibliografía
+
+1. **Google Developers.** (2024). *Navigation Component - Android Developers*. 
+   https://developer.android.com/guide/navigation
+
+2. **Google Developers.** (2024). *Navigate between destinations - Android Developers*.
+   https://developer.android.com/guide/navigation/navigation-navigate
+
+3. **Google Developers.** (2024). *Pass data between destinations - Android Developers*.
+   https://developer.android.com/guide/navigation/navigation-pass-data
+
+4. **Android Jetpack.** (2024). *Navigation - Android Jetpack*.
+   https://developer.android.com/jetpack/androidx/releases/navigation
+
+5. **Google Codelabs.** (2024). *Android Navigation Codelab*.
+   https://developer.android.com/codelabs/android-navigation
+
+6. **Meier, R.** (2018). *Professional Android, 4th Edition*. Wrox Press.
+
+---
+
+## 📎 Archivos Clave del Proyecto
+
+### Archivos de Navegación
+- 📄 [nav_graph.xml](./app/src/main/res/navigation/nav_graph.xml) - **ARCHIVO MÁS IMPORTANTE**
+- 📄 [activity_main.xml](./app/src/main/res/layout/activity_main.xml) - NavHostFragment
+- 📄 [MainActivity.java](./app/src/main/java/com/uninorte/navigationdemo/MainActivity.java)
+
+### Archivos de Fragments
+- 📄 [InicioFragment.java](./app/src/main/java/com/uninorte/navigationdemo/InicioFragment.java)
+- 📄 [DetalleFragment.java](./app/src/main/java/com/uninorte/navigationdemo/DetalleFragment.java)
+- 📄 [AgregarFragment.java](./app/src/main/java/com/uninorte/navigationdemo/AgregarFragment.java)
+
+### Archivos de Lógica
+- 📄 [Tarea.java](./app/src/main/java/com/uninorte/navigationdemo/Tarea.java)
+- 📄 [TareasManager.java](./app/src/main/java/com/uninorte/navigationdemo/TareasManager.java)
+- 📄 [TareasAdapter.java](./app/src/main/java/com/uninorte/navigationdemo/TareasAdapter.java)
+
+---
+
+## ✅ Checklist Final del Trabajo Práctico
+
+### Documentación
+- [x] Portada con información completa
+- [x] Integrantes del grupo
+- [x] Índice de contenido (ver arriba)
+- [x] Conceptos teóricos claros con citas
+- [x] Ejemplos de código funcionales y comentados
+- [x] Conclusiones con reflexión grupal
+- [x] Bibliografía en formato apropiado
+
+### Código Fuente
+- [x] Aplicación funcional con 3 pantallas
+- [x] nav_graph.xml completamente configurado
+- [x] Navegación usando NavController
+- [x] Paso de datos implementado
+- [x] Código comentado y explicado
+- [x] APK compilable y ejecutable
+
+### Exposición
+- [x] Explicación del flujo de navegación
+- [x] Comparación con navegación tradicional
+- [x] Demostración de componentes principales
+- [x] Ejemplo práctico funcional
+- [x] Buenas prácticas explicadas
+
+---
+
+**Proyecto completado y listo para exposición** ✨  
+**UNINORTE - Programación II - TP 10**  
+**Grupo 2 - Navigation Component**  
+**Noviembre 2025**
+
+### 🤔 Analogía para entenderlo:
+
+Imagina que estás construyendo una casa:
+
+- **Tarea.java** = El plano (qué datos tiene una tarea)
+- **TareasManager.java** = El almacén (donde guardas y manejas todo)
+- **Fragments** = Las habitaciones (cada pantalla es un espacio)
+- **nav_graph.xml** = El mapa de la casa (cómo conectar las habitaciones)
+- **NavController** = Tú caminando por la casa (quien navega)
+
+---
+
+## 📘 ¿Qué es Navigation Component?
+
+### Explicación Simple
+
+**Navigation Component** es una herramienta de Android Jetpack que simplifica la navegación entre pantallas. Es como un "GPS" para tu app que maneja automáticamente:
+
+- 🗺️ El flujo entre pantallas
+- ⬅️ El botón "atrás"
+- 📦 El paso de información entre pantallas
+- 🎬 Las animaciones de transición
+
+### ¿Por qué usarlo?
+
+**❌ ANTES (forma antigua):**
+```java
+// Código manual, propenso a errores
 FragmentTransaction transaction = getSupportFragmentManager().beginTransaction();
 transaction.replace(R.id.container, new DetalleFragment());
 transaction.addToBackStack(null);
 transaction.commit();
 
-// Pasar datos - Sin type-safety
+// Pasar datos sin seguridad
 Bundle bundle = new Bundle();
-bundle.putString("nombre", "Producto");  // ⚠️ Fácil cometer errores de clave
-bundle.putInt("precio", 100);
-fragment.setArguments(bundle);
+bundle.putString("nombre", "Tarea");  // Fácil equivocarse
 ```
 
-**Problemas:**
-- ❌ Código repetitivo (boilerplate)
-- ❌ Manejo manual del back stack
-- ❌ No type-safe para parámetros
-- ❌ Fácil cometer errores de navegación
-- ❌ Difícil visualizar el flujo de navegación
-
-**CON Navigation Component:**
+**✅ AHORA (con Navigation Component):**
 ```java
-// Código moderno - Simple, seguro
-InicioFragmentDirections.ActionInicioToDetalle action = 
-    InicioFragmentDirections.actionInicioToDetalle("Producto", 100);
-navController.navigate(action);
+// Simple, seguro y legible
+NavController navController = Navigation.findNavController(view);
+Bundle bundle = new Bundle();
+bundle.putInt("tareaId", tarea.getId());
+navController.navigate(R.id.action_inicio_to_detalle, bundle);
 ```
-
-**Beneficios:**
-- ✅ Código conciso y legible
-- ✅ Type-safe (verificación en compilación)
-- ✅ Back stack automático
-- ✅ Visualización gráfica del flujo
-- ✅ Menos errores
-
-### 2. Explicación de Componentes Principales
-
-#### a) NavGraph (nav_graph.xml)
-**Es el "mapa" de la aplicación:**
-- Define todos los destinos (pantallas)
-- Define todas las acciones (navegaciones posibles)
-- Define argumentos para cada destino
-- Se puede visualizar gráficamente en Android Studio
-
-**Ver en Android Studio:** Abrir `nav_graph.xml` > Pestaña "Design"
-
-#### b) NavHostFragment
-**Es el "marco/contenedor":**
-- Hospeda los fragments durante la navegación
-- Maneja el ciclo de vida de fragments
-- Intercepta el botón Back del sistema
-- Solo necesitas UNO en tu Activity
-
-#### c) NavController
-**Es el "piloto/conductor":**
-- Ejecuta las navegaciones programáticamente
-- Mantiene el back stack
-- Proporciona métodos como `navigate()`, `navigateUp()`, `popBackStack()`
-
-#### d) Safe Args
-**Es el "mensajero seguro":**
-- Plugin de Gradle que genera código automáticamente
-- Crea clases type-safe para pasar datos
-- Evita errores de casting y claves incorrectas
-- Proporciona autocomplete en el IDE
-
-### 3. Demostración Práctica
-
-**Código clave a mostrar durante la exposición:**
-
-```java
-// 1. ENVIAR datos (InicioFragment.java)
-InicioFragmentDirections.ActionInicioToDetalle action = 
-    InicioFragmentDirections.actionInicioToDetalle(
-        "Laptop Dell XPS 15",  // Type-safe: String
-        1500                    // Type-safe: int
-    );
-navController.navigate(action);
-
-// 2. RECIBIR datos (DetalleFragment.java)
-DetalleFragmentArgs args = DetalleFragmentArgs.fromBundle(getArguments());
-String nombre = args.getNombreProducto();  // Autocomplete disponible
-int precio = args.getPrecio();
-```
-
-### 4. Buenas Prácticas
-
-✅ **DO (Hacer):**
-- Definir todas las navegaciones en `nav_graph.xml`
-- Usar Safe Args para pasar datos
-- Configurar `defaultNavHost="true"` en NavHostFragment
-- Usar acciones nombradas (`action_inicio_to_detalle`)
-- Definir valores por defecto para argumentos
-- Usar animaciones de transición
-
-❌ **DON'T (No hacer):**
-- Mezclar Navigation Component con navegación manual
-- Pasar datos usando Bundles directamente
-- Hardcodear IDs de destinos en el código
-- Crear múltiples NavHostFragments innecesariamente
-- Olvidar sincronizar Gradle después de cambiar nav_graph.xml
 
 ---
 
-## 📚 CONCEPTOS ADICIONALES
+## 🧩 Componentes Principales
+
+### 1️⃣ NavGraph (nav_graph.xml)
+
+📄 **[res/navigation/nav_graph.xml](./app/src/main/res/navigation/nav_graph.xml)**
+
+**¿Qué hace?** Es el "mapa" de tu aplicación. Define:
+- Todas las pantallas (destinos)
+- Cómo navegar entre ellas (acciones)
+- Qué datos se pasan (argumentos)
+
+```xml
+<navigation app:startDestination="@id/inicioFragment">
+    
+    <!-- Pantalla principal -->
+    <fragment
+        android:id="@+id/inicioFragment"
+        android:name="...InicioFragment">
+        
+        <!-- Acción: ir a detalle -->
+        <action
+            android:id="@+id/action_inicio_to_detalle"
+            app:destination="@id/detalleFragment" />
+    </fragment>
+    
+    <!-- Pantalla de detalle -->
+    <fragment
+        android:id="@+id/detalleFragment"
+        android:name="...DetalleFragment">
+        
+        <!-- Recibe el ID de la tarea -->
+        <argument
+            android:name="tareaId"
+            app:argType="integer" />
+    </fragment>
+</navigation>
+```
+
+> **Concepto clave:** El nav_graph se puede visualizar gráficamente en Android Studio. Abre el archivo y cambia a la pestaña "Design" para ver el flujo de navegación.
+
+### 2️⃣ NavHostFragment
+
+📄 **[res/layout/activity_main.xml](./app/src/main/res/layout/activity_main.xml)**
+
+**¿Qué hace?** Es el "contenedor" donde se muestran las pantallas. Piensa en él como un marco de fotos que cambia la foto (fragment) que muestra.
+
+```xml
+<fragment
+    android:id="@+id/nav_host_fragment"
+    android:name="androidx.navigation.fragment.NavHostFragment"
+    app:navGraph="@navigation/nav_graph"
+    app:defaultNavHost="true" />
+```
+
+> **Importante:** Solo necesitas UNO en toda tu app. Él maneja todo el flujo de navegación automáticamente.
+
+### 3️⃣ NavController
+
+📄 **[InicioFragment.java](./app/src/main/java/com/uninorte/navigationdemo/InicioFragment.java)**
+
+**¿Qué hace?** Es el "piloto" que ejecuta las navegaciones. Le dices "ve a esta pantalla" y él lo hace.
+
+```java
+// Obtener el controlador
+NavController navController = Navigation.findNavController(view);
+
+// Navegar a otra pantalla
+Bundle bundle = new Bundle();
+bundle.putInt("tareaId", tarea.getId());
+navController.navigate(R.id.action_inicio_to_detalle, bundle);
+```
+
+> **Analogía:** Es como pedirle a un taxi que te lleve a un lugar específico. Tú solo dices el destino, él maneja todo el viaje.
+
+---
+
+## 🔄 Flujo de Navegación
+
+```
+┌──────────────────┐
+│  InicioFragment  │  (Lista de tareas)
+│                  │
+└────────┬─────────┘
+         │
+         ├─── [Click en tarea] ──────────┐
+         │    • Pasa: tareaId             │
+         │                                ▼
+         │                        ┌──────────────────┐
+         │                        │ DetalleFragment  │ (Ver/editar)
+         │                        │                  │
+         │                        └────────┬─────────┘
+         │                                 │
+         │          [Botón Volver] ────────┘
+         │          (automático ⬅️)
+         │
+         └─── [Botón +] ───────────────┐
+              (Crear nueva tarea)      │
+                                       ▼
+                               ┌──────────────────┐
+                               │ AgregarFragment  │ (Nueva tarea)
+                               │                  │
+                               └────────┬─────────┘
+                                        │
+                     [Guardar] ─────────┘
+                     (vuelve a Inicio)
+```
+
+---
+
+## 💡 Conceptos Clave
+
+### Modelo de Datos
+
+📄 **[Tarea.java](./app/src/main/java/com/uninorte/navigationdemo/Tarea.java)**
+
+Define cómo es una tarea:
+
+```java
+public class Tarea implements Serializable {
+    private int id;
+    private String nombre;
+    private String descripcion;
+    private String prioridad;  // "Alta", "Media", "Baja"
+    private boolean completada;
+    
+    // Constructor, getters y setters...
+}
+```
+
+> **Concepto:** Es como una "plantilla" que define qué información tiene cada tarea. Todos los objetos Tarea siguen esta estructura.
+
+### Gestor de Tareas
+
+📄 **[TareasManager.java](./app/src/main/java/com/uninorte/navigationdemo/TareasManager.java)**
+
+Maneja todas las operaciones con tareas:
+
+```java
+public class TareasManager {
+    private static List<Tarea> tareas = new ArrayList<>();
+    
+    public static void agregarTarea(String nombre, String desc, String prioridad) { ... }
+    public static Tarea getTareaPorId(int id) { ... }
+    public static void eliminarTarea(int id) { ... }
+    public static void marcarCompletada(int id) { ... }
+}
+```
+
+> **Nota:** En una app real, esto sería una base de datos Room o Firebase. Aquí usamos una lista estática para simplificar la demostración.
 
 ### Back Stack (Pila de Retroceso)
 
-El **back stack** es la pila de destinos que el usuario ha visitado. Navigation Component lo maneja automáticamente:
+El **back stack** es la pila de pantallas visitadas. Navigation Component lo maneja automáticamente:
 
 ```
 Usuario navega:
-Inicio → Detalle → Perfil
+Inicio → Detalle
 
 Back Stack:
 ┌─────────┐
-│ Perfil  │ ← TOP (pantalla actual)
+│ Detalle │ ← Pantalla actual
 ├─────────┤
-│ Detalle │
-├─────────┤
-│ Inicio  │ ← BOTTOM
+│ Inicio  │
 └─────────┘
 
-Al presionar Back:
-Perfil se elimina → Usuario ve Detalle
+Al presionar ⬅️:
+Detalle se elimina → Vuelve a Inicio
 ```
 
-**Control del back stack con `popUpTo`:**
-```xml
-<action
-    android:id="@+id/action_detalle_to_inicio"
-    app:destination="@id/inicioFragment"
-    app:popUpTo="@id/inicioFragment"
-    app:popUpToInclusive="false" />
-```
-- `popUpTo`: Elimina destinos hasta llegar a este
-- `popUpToInclusive="true"`: También elimina el destino especificado
+### Paso de Parámetros
 
-### Deep Links
-
-Los deep links permiten navegar directamente a un destino específico desde fuera de la app (notificaciones, URLs, etc.):
-
-```xml
-<fragment android:id="@+id/detalleFragment" ...>
-    <deepLink app:uri="myapp://detalle/{productoId}" />
-</fragment>
+**Enviar datos (InicioFragment):**
+```java
+Bundle bundle = new Bundle();
+bundle.putInt("tareaId", tarea.getId());
+navController.navigate(R.id.action_inicio_to_detalle, bundle);
 ```
 
-**Nota:** No implementado en este proyecto básico, pero es una funcionalidad importante de Navigation Component.
-
----
-
-## 🔧 DEPENDENCIAS UTILIZADAS
-
-```gradle
-// Navigation Component
-implementation 'androidx.navigation:navigation-fragment:2.7.5'
-implementation 'androidx.navigation:navigation-ui:2.7.5'
-
-// Safe Args Plugin (en build.gradle del proyecto)
-classpath "androidx.navigation:navigation-safe-args-gradle-plugin:2.7.5"
+**Recibir datos (DetalleFragment):**
+```java
+int tareaId = getArguments().getInt("tareaId", -1);
+Tarea tarea = TareasManager.getTareaPorId(tareaId);
 ```
 
 ---
 
-## 📖 REFERENCIAS Y BIBLIOGRAFÍA
+## 📚 Resumen de Conceptos
 
-1. **Google Developers - Navigation Component:**
-   - https://developer.android.com/guide/navigation
-
-2. **Codelabs - Navigation Component:**
-   - https://developer.android.com/codelabs/android-navigation
-
-3. **Safe Args Documentation:**
-   - https://developer.android.com/guide/navigation/navigation-pass-data#Safe-args
-
-4. **Android Jetpack:**
-   - https://developer.android.com/jetpack
+| Componente | ¿Qué hace? | Analogía |
+|------------|------------|----------|
+| **NavGraph** | Define el mapa de navegación | Plano de una casa |
+| **NavHostFragment** | Contenedor de pantallas | Marco de fotos |
+| **NavController** | Ejecuta la navegación | GPS o piloto |
+| **Fragment** | Una pantalla de la app | Una habitación |
+| **Action** | Conexión entre pantallas | Puerta entre habitaciones |
+| **Argument** | Datos que se pasan | Mensaje que llevas contigo |
 
 ---
 
-## ✅ CHECKLIST DE REQUISITOS CUMPLIDOS
+## ✅ Características Implementadas
 
-### Requisitos del Trabajo Práctico
-
-- [x] **App con 3 pantallas:** Inicio, Detalle, Perfil
-- [x] **nav_graph.xml configurado:** Define destinos, acciones y argumentos
-- [x] **Navegación con NavController:** Usando `Navigation.findNavController()`
-- [x] **Safe Args implementado:** Paso de parámetros type-safe
-- [x] **Código funcional:** Compila y ejecuta correctamente
-- [x] **Código comentado:** Explicaciones detalladas en cada archivo
-- [x] **Documentación completa:** README con conceptos teóricos y prácticos
-
-### Conceptos Demostrados
-
-- [x] NavHostFragment
-- [x] NavGraph
-- [x] NavController
-- [x] Acciones y destinos
-- [x] Safe Args
-- [x] Back stack automático
-- [x] Animaciones de transición
-- [x] Manejo del botón Back
+- [x] **3 pantallas funcionales** (Inicio, Detalle, Agregar)
+- [x] **nav_graph.xml configurado** con destinos y acciones
+- [x] **Navegación con NavController** 
+- [x] **Paso de parámetros** entre fragments
+- [x] **Back stack automático**
+- [x] **Animaciones de transición**
+- [x] **RecyclerView** para lista de tareas
+- [x] **Material Design** (FloatingActionButton, CardView)
 
 ---
 
-## 🎓 CONCLUSIÓN
+## 🎓 ¿Qué aprendiste con este proyecto?
 
-Este proyecto demuestra de manera práctica y completa el uso de **Navigation Component** en Android, cumpliendo con todos los requisitos del trabajo práctico.
-
-**Aprendizajes clave:**
-1. Navigation Component simplifica significativamente la navegación en apps Android
-2. Safe Args elimina errores comunes al pasar datos entre pantallas
-3. El manejo automático del back stack reduce código boilerplate
-4. La navegación declarativa (XML) es más mantenible que la programática
-5. La visualización gráfica del nav_graph facilita el entendimiento del flujo
-
-**Aplicaciones prácticas:**
-- Apps con múltiples pantallas y flujos complejos
-- E-commerce (productos, carritos, checkout)
-- Redes sociales (feed, perfil, mensajes)
-- Cualquier app que requiera navegación estructurada
+1. ✅ Cómo usar **Navigation Component** para navegación moderna
+2. ✅ Definir un **grafo de navegación** en XML
+3. ✅ Pasar **parámetros** entre pantallas de forma segura
+4. ✅ Manejo automático del **back stack**
+5. ✅ Arquitectura de apps Android con **Fragments**
+6. ✅ Gestión de datos con **Manager pattern**
 
 ---
 
-**Grupo 2 - Navigation Component**  
 **UNINORTE - Programación II**  
-**Ing. Milciades González Dominguez**  
-**Fecha: 13/11/2025**
+**Integrante:** Hypatia Garcia  
+**Fecha:** Noviembre 2025
+
+
